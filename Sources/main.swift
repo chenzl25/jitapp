@@ -104,28 +104,18 @@ struct AppConfig {
     var features: [FeatureConfig]
 
     static let defaultTranslationPromptTemplate = """
-    Translate the text into {{targetLanguage}} with fast response.
+    Translate the following text into {{targetLanguage}}.
 
-    Output format (plain text):
-    1) Translation: give the full direct translation first.
-    2) Useful English words/phrases (English only): list 3-6 useful English words/phrases from the original text, each with:
-       - brief English meaning
-       - one common English collocation/usage
-       - one short English example sentence
-
-    Do NOT include phonetics/IPA, long grammar analysis, or long examples.
-    Keep it practical and concise.
+    Return only the final translation in plain text. Do not include labels, vocabulary lists, explanations, or extra commentary. Preserve the original tone and line breaks.
 
     Text:
     {{text}}
     """
 
     static let defaultRefinePromptTemplate = """
-    Improve the following text to be grammatically correct, natural, and fluent.
+    Polish the following text to make it grammatically correct, natural, and fluent while keeping the original meaning, language, and line breaks.
 
-    Output format (plain text):
-    1) Improved text
-    2) Key improvements: 2-5 concise bullet points in Chinese
+    Return only the final polished text in plain text. Do not include labels, bullet-point explanations, vocabulary notes, or extra commentary.
 
     Text:
     {{text}}
@@ -166,8 +156,41 @@ struct AppConfig {
     {{text}}
     """
 
-    /// Earlier built-in Words prompts; a saved copy that still matches one is upgraded
-    /// so the palette can render the structured Words card.
+    /// Earlier built-in Translate / Polish / Words prompts; a saved copy that still matches
+    /// one is upgraded automatically so existing installs pick up the new defaults without
+    /// overwriting user-edited prompts.
+    static let legacyTranslationPromptTemplates = [
+        """
+        Translate the text into {{targetLanguage}} with fast response.
+
+        Output format (plain text):
+        1) Translation: give the full direct translation first.
+        2) Useful English words/phrases (English only): list 3-6 useful English words/phrases from the original text, each with:
+           - brief English meaning
+           - one common English collocation/usage
+           - one short English example sentence
+
+        Do NOT include phonetics/IPA, long grammar analysis, or long examples.
+        Keep it practical and concise.
+
+        Text:
+        {{text}}
+        """,
+    ]
+
+    static let legacyRefinePromptTemplates = [
+        """
+        Improve the following text to be grammatically correct, natural, and fluent.
+
+        Output format (plain text):
+        1) Improved text
+        2) Key improvements: 2-5 concise bullet points in Chinese
+
+        Text:
+        {{text}}
+        """,
+    ]
+
     static let legacyVocabularyPromptTemplates = [
         """
         You are an English vocabulary coach. Help the user learn the selected English word, phrase, or sentence.
@@ -281,6 +304,12 @@ struct AppConfig {
         let trimmed = item.promptTemplate.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {
             item.promptTemplate = defaultPromptTemplate(for: item.id)
+        } else if item.id == "translate",
+                  legacyTranslationPromptTemplates.contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed }) {
+            item.promptTemplate = defaultTranslationPromptTemplate
+        } else if item.id == "refine",
+                  legacyRefinePromptTemplates.contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed }) {
+            item.promptTemplate = defaultRefinePromptTemplate
         } else if item.id == "vocabulary",
                   legacyVocabularyPromptTemplates.contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed }) {
             item.promptTemplate = defaultVocabularyPromptTemplate

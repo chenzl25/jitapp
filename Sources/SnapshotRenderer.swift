@@ -71,10 +71,10 @@ enum SnapshotRenderer {
     private static func renderPalettes(into directory: URL) {
         let selection = "The streaming job keeps the backfill snapshot consistent across barriers, so no row is emitted twice even when the upstream is under heavy write load."
         palette("palette-translate-light", dark: false, mode: "translate", selection: selection,
-                output: "1) Translation: 流式作业会在各个 barrier 之间保持回填快照的一致性，因此即使上游处于高写入负载下，也不会有任何一行被重复输出。\n2) Useful English words/phrases:\n- backfill — fill in historical data; backfill a table; We backfill the index overnight.\n- under heavy load — while very busy; The API slows down under heavy load.",
-                elapsed: 1.4, size: NSSize(width: 620, height: 470), into: directory)
+                output: "流式作业会在各个 barrier 之间保持回填快照的一致性，因此即使上游处于高写入负载下，也不会有任何一行被重复输出。",
+                elapsed: 1.4, size: NSSize(width: 620, height: 360), into: directory)
         palette("palette-translate-dark", dark: true, mode: "translate", selection: selection,
-                output: "1) Translation: 流式作业会在各个 barrier 之间保持回填快照的一致性，因此即使上游处于高写入负载下，也不会有任何一行被重复输出。",
+                output: "流式作业会在各个 barrier 之间保持回填快照的一致性，因此即使上游处于高写入负载下，也不会有任何一行被重复输出。",
                 elapsed: 1.4, size: NSSize(width: 620, height: 360), into: directory)
         palette("palette-custom-light", dark: false, mode: "custom",
                 selection: "hi team, the deploy is gonna slip to thursday because the migration script still breaks on the old partitions, sorry about that, will update once its fixed",
